@@ -44,6 +44,22 @@ For an embodied agent (an intelligent robot) to run continuously and autonomousl
 
 ---
 
+## Architecture
+
+<div align="center">
+  <img src="docs/images/report/2-architecture.png" width="800" alt="Hy-Embodied-Apexio-1.0 architecture: On-Demand Cognition (Sys2 & Sys1) above the Always-On PerAction core">
+</div>
+
+<br/>
+
+- **Cognition (on-demand):** the **Router** (`TaskRouter`) sends routine requests to **Cognition-Sys1** and complex ones to **Cognition-Sys2**. Sys2 (`apexio cognition-sys2`) reasons and plans subgoals; Sys1 (`cognition_sys1`) encodes each subgoal and the current views into 32 cached goal tokens.
+- **PerAction (always-on, ≥ 15 Hz, `PerActionCore`):** one MoT backbone with a goal-blind **Perception Expert**, a goal-conditioned **Action Expert** (action chunks, subgoal progress) and an action-conditioned **Prediction Expert** (future visual features and state). The **Event Trigger** (`apexio trigger`) reports deviations and stage completions to the Router.
+- **Execution (reflexive):** high-rate body control; in Hy-Apexio-1.0, the robot's own low-level controller.
+
+> Processes, loops and ports: [docs/architecture/overview.md](docs/architecture/overview.md) ([中文](docs/architecture/overview_zh.md)); report terms mapped to code: [docs/architecture/peraction.md](docs/architecture/peraction.md#in-the-technical-report).
+
+---
+
 ## Quick Start
 
 Full walk-through: [docs/getting-started/quickstart.md](docs/getting-started/quickstart.md).
@@ -100,22 +116,6 @@ Or serve it directly over Policy Protocol v3:
 ```bash
 apexio-peraction serve core --checkpoint-dir tencent/Hy-Embodied-Apexio-1.0-m-hy05-RoboTwin --port 8848
 ```
-
----
-
-## Architecture
-
-<div align="center">
-  <img src="docs/images/report/2-architecture.png" width="800" alt="Hy-Embodied-Apexio-1.0 architecture: On-Demand Cognition (Sys2 & Sys1) above the Always-On PerAction core">
-</div>
-
-<br/>
-
-- **Cognition (on-demand):** the **Router** (`TaskRouter`) sends routine requests to **Cognition-Sys1** and complex ones to **Cognition-Sys2**. Sys2 (`apexio cognition-sys2`) reasons and plans subgoals; Sys1 (`cognition_sys1`) encodes each subgoal and the current views into 32 cached goal tokens.
-- **PerAction (always-on, ≥ 15 Hz, `PerActionCore`):** one MoT backbone with a goal-blind **Perception Expert**, a goal-conditioned **Action Expert** (action chunks, subgoal progress) and an action-conditioned **Prediction Expert** (future visual features and state). The **Event Trigger** (`apexio trigger`) reports deviations and stage completions to the Router.
-- **Execution (reflexive):** high-rate body control; in Hy-Apexio-1.0, the robot's own low-level controller.
-
-> Processes, loops and ports: [docs/architecture/overview.md](docs/architecture/overview.md) ([中文](docs/architecture/overview_zh.md)); report terms mapped to code: [docs/architecture/peraction.md](docs/architecture/peraction.md#in-the-technical-report).
 
 ---
 

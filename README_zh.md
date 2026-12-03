@@ -44,6 +44,22 @@ https://github.com/user-attachments/assets/70ee3b15-4ead-4a28-a470-de64c2bfbe03
 
 ---
 
+## 系统与模型架构
+
+<div align="center">
+  <img src="docs/images/report/2-architecture.png" width="800" alt="Hy-Embodied-Apexio-1.0 架构：上层为按需认知层（Cognition-Sys2 & Cognition-Sys1），下层为常驻 PerAction 核心">
+</div>
+
+<br/>
+
+- **认知层（按需）：** **Router**（`TaskRouter`）将常规请求直达 **Cognition-Sys1**，复杂请求交由 **Cognition-Sys2**。Sys2（`apexio cognition-sys2`）负责推理与子目标规划；Sys1（`cognition_sys1`）将每个子目标与当前画面编码为 32 个缓存目标表征。
+- **感知行动层（常驻，≥ 15 Hz，`PerActionCore`）：** 同一 MoT 主干内统一目标无关的**感知专家**、目标条件化的**行动专家**（动作块、子目标进度）与行动条件化的**预测专家**（未来视觉特征与本体状态）；**Event Trigger**（`apexio trigger`）将预测偏差与阶段完成上报至 Router。
+- **执行层（反射式）：** 高频肢体控制；Hy-Apexio-1.0 中由机器人自身的底层控制器承担。
+
+> 进程、闭环与端口：[docs/architecture/overview_zh.md](docs/architecture/overview_zh.md)（[English](docs/architecture/overview.md)）；报告术语与代码对照：[docs/architecture/peraction.md](docs/architecture/peraction.md#in-the-technical-report)。
+
+---
+
 ## 快速上手
 
 完整说明见 [docs/getting-started/quickstart.md](docs/getting-started/quickstart.md)。
@@ -94,22 +110,6 @@ actions = result.actions  # (15, 14)，机器人原始单位
 ```bash
 apexio-peraction serve core --checkpoint-dir tencent/Hy-Embodied-Apexio-1.0-m-hy05-RoboTwin --port 8848
 ```
-
----
-
-## 系统与模型架构
-
-<div align="center">
-  <img src="docs/images/report/2-architecture.png" width="800" alt="Hy-Embodied-Apexio-1.0 架构：上层为按需认知层（Cognition-Sys2 & Cognition-Sys1），下层为常驻 PerAction 核心">
-</div>
-
-<br/>
-
-- **认知层（按需）：** **Router**（`TaskRouter`）将常规请求直达 **Cognition-Sys1**，复杂请求交由 **Cognition-Sys2**。Sys2（`apexio cognition-sys2`）负责推理与子目标规划；Sys1（`cognition_sys1`）将每个子目标与当前画面编码为 32 个缓存目标表征。
-- **感知行动层（常驻，≥ 15 Hz，`PerActionCore`）：** 同一 MoT 主干内统一目标无关的**感知专家**、目标条件化的**行动专家**（动作块、子目标进度）与行动条件化的**预测专家**（未来视觉特征与本体状态）；**Event Trigger**（`apexio trigger`）将预测偏差与阶段完成上报至 Router。
-- **执行层（反射式）：** 高频肢体控制；Hy-Apexio-1.0 中由机器人自身的底层控制器承担。
-
-> 进程、闭环与端口：[docs/architecture/overview_zh.md](docs/architecture/overview_zh.md)（[English](docs/architecture/overview.md)）；报告术语与代码对照：[docs/architecture/peraction.md](docs/architecture/peraction.md#in-the-technical-report)。
 
 ---
 
