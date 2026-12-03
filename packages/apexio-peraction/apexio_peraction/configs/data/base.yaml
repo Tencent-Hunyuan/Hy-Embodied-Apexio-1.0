@@ -1,0 +1,35 @@
+# Post-training data recipe (LeRobot v3, read by apexio_peraction/data/lerobot.py for the run's embodiment). Build the
+# stats once:
+#   apexio-peraction data stats --embodiment <robot> --data-root <dataset> --stats-out <stats.safetensors>
+data_root: ???
+val_every: 30
+normalization_stats_path: ???
+image_aug:
+  enabled: true
+  p: 0.5
+  augment_types:
+  - corrupt_only
+  - color_only
+  - both
+  color_jitter:
+    brightness: 0.2
+    contrast: 0.2
+    saturation: 0.2
+    hue: 0.03
+  gamma:
+  - 0.9
+  - 1.1
+  gaussian_noise_std: 0.01
+  crop_scale:
+  - 0.95
+  - 1.0
+  rotate_degrees: 5.0
+image_clean_p: 0.0
+target_fps: 15
+num_frames: 16
+video_stride: 15
+anchor_stride: 1
+image_height: 192
+image_width: 256
+cognition_sys1_jitter_s: 2       # train: Cognition-Sys1 reads a random frame of the first 2 s (deploy: frame 0)
+state_aug: null                  # g2.yaml: a rigid base transform of the relative poses (an embodiment with `relative`)

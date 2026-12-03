@@ -1,0 +1,67 @@
+# Repository tooling only; the packages are packages/apexio and packages/apexio-peraction.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = [
+  "examples/benchmarks/robotwin/xpolicylab",   # an upstream XPolicyLab policy directory: its layout and star imports are XPolicyLab's
+  "packages/apexio-peraction/apexio_peraction/_vendor/hunyuan_vl_mot",   # vendored upstream HunYuanVL-MoT code (Apache-2.0)
+]
+
+[tool.ruff.lint]
+# E / W / F: pycodestyle and pyflakes; I: import order; B: likely bugs; UP: syntax the supported Pythons make obsolete
+select = ["E", "W", "F", "I", "B", "UP"]
+ignore = [
+  "E501",   # the formatter wraps code; what stays long is prompt text, URLs and table-like comments
+  "E731",   # one-line lambdas bound to a name are used as local helpers
+  "B905",   # zip() over sequences of different length is meant in places (pairs of neighbours: zip(a, a[1:]))
+]
+
+[tool.ruff.lint.per-file-ignores]
+# imports after sys.path / importorskip / an environment variable that the import reads
+"tests/**" = ["E402"]
+"tools/**" = ["E402"]
+"scripts/**" = ["E402"]
+"examples/**" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apexio", "apexio_peraction"]
+
+[tool.mypy]
+# Core runtime plus typed infrastructure / inference / serve / CLI layers of apexio-peraction.
+files = [
+  "packages/apexio/apexio",
+  "packages/apexio-peraction/apexio_peraction/artifacts.py",
+  "packages/apexio-peraction/apexio_peraction/config.py",
+  "packages/apexio-peraction/apexio_peraction/errors.py",
+  "packages/apexio-peraction/apexio_peraction/inference",
+  "packages/apexio-peraction/apexio_peraction/serve",
+  "packages/apexio-peraction/apexio_peraction/cli/main.py",
+  "packages/apexio-peraction/apexio_peraction/cli/serve.py",
+  "packages/apexio-peraction/apexio_peraction/cli/data.py",
+  "packages/apexio-peraction/apexio_peraction/cli/checkpoint.py",
+]
+mypy_path = "packages/apexio:packages/apexio-peraction"
+python_version = "3.10"
+ignore_missing_imports = true      # msgpack, cv2 and openai are imported without stubs installed
+warn_unused_ignores = true
+check_untyped_defs = true          # the decision code (supervisor, gateway, trigger, applier) is mostly unannotated
+
+[[tool.mypy.overrides]]
+module = [
+  "apexio_peraction._vendor.*",
+  "apexio_peraction.data.*",
+  "apexio_peraction.model.*",
+  "apexio_peraction.train.*",
+]
+ignore_errors = true
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["apexio"]
+# the tests that start `apexio control` / hub / trigger / cognition-sys2 / console as processes count too
+patch = ["subprocess"]
+sigterm = true
+parallel = true

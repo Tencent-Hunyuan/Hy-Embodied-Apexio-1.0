@@ -1,0 +1,19 @@
+# Hy-Embodied-Apexio-1.0 released nano tier (Table 1): 768 x 16 (12 heads), DINOv3 ViT-B/16, HY-Embodied-0.5
+# Cognition-Sys1.
+defaults:
+- s_hy05
+- _self_
+vision:
+  model_path: facebook/dinov3-vitb16-pretrain-lvd1689m
+  target_layers:
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+backbone:
+  dim: 768
+  depth: 16
+  heads: 12

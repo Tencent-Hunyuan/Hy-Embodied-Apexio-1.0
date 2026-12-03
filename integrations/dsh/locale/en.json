@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Apexio robot Cognition-Sys2",
+    "description": "Connects one session to an Apexio robot's Cognition-Sys2 gateway: robot wakes arrive as messages with camera frames, and the agent answers them with apexio_decide."
+  }
+}

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]   # license as an SPDX string, license-files
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apexio"
+version = "0.1.0"
+description = "Apexio: stratified embodied runtime with an always-on PerAction core and on-demand Cognition-Sys2 deliberation"
+authors = [   # the technical report's order
+  {name = "Weijie Zhou"}, {name = "Yuyang Zhang"}, {name = "Zibo Zhang"}, {name = "Chengwei Zhu"},
+  {name = "Yufei Huang"}, {name = "Zeyu Huang"}, {name = "Yuchun Guo"}, {name = "Haitao Lin"},
+  {name = "Minghui Wang"}, {name = "Yubo Dong"}, {name = "Kaixuan Wang"}, {name = "Xingyu Zhou"},
+  {name = "Mingming Yu"}, {name = "Lingzhu Xiang"}, {name = "Lingchen"}, {name = "Yajuan Zhu"},
+  {name = "Yueyu Long"}, {name = "Yuchen Si"}, {name = "Zisheng Lu"}, {name = "He Zhang"},
+  {name = "Zhengyou Zhang"},
+]
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+readme = "README.md"
+dependencies = [
+  "numpy",
+  "msgpack",
+  "openai>=1.45",         # max_completion_tokens
+  "PyYAML",
+  "websockets>=15,<18",   # 15: connect(proxy=None); 17.1: connect(legacy=True) for long-lived connections; 18 untested
+  "opencv-python-headless",
+  "pillow",
+]
+
+[project.urls]
+Repository = "https://github.com/Tencent-Hunyuan/Hy-Embodied-Apexio-1.0"
+
+[project.scripts]
+apexio = "apexio.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["apexio*"]
+
+[tool.setuptools.package-data]
+"apexio.control" = ["authority.yaml"]
+"apexio.console" = ["static/*"]

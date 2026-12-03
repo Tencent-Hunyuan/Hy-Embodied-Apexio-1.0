@@ -1,0 +1,8 @@
+- insert:
+    - id: apexio-dsh
+      name: '@apexio/dsh'
+      config:
+        gatewayUrl: ws://127.0.0.1:9300
+        sessionId: ''
+        relayUserMessages: true
+        workspace: ''

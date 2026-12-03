@@ -1,0 +1,22 @@
+# RoboTwin 2.0 aloha-agilex, joint space (LeRobot v3 from examples/benchmarks/robotwin/convert_to_lerobot.py).
+name: robotwin_joint14
+cameras:
+  head: {video: observation.images.cam_high, pretrain: head}
+  left_wrist: {video: observation.images.cam_left_wrist, merge: true, pretrain: left_wrist}
+  right_wrist: {video: observation.images.cam_right_wrist, merge: true, pretrain: right_wrist}
+state:
+  - [l_joints, 6, joint_position]
+  - [l_aperture, 1, gripper_aperture]
+  - [r_joints, 6, joint_position]
+  - [r_aperture, 1, gripper_aperture]
+action:
+  - [l_joints, 6, joint_position]
+  - [l_aperture, 1, gripper_aperture]
+  - [r_joints, 6, joint_position]
+  - [r_aperture, 1, gripper_aperture]
+grippers: [l_aperture, r_aperture]
+pretrain_slots:
+  l_joints: left_arm_joints
+  l_aperture: left_gripper
+  r_joints: right_arm_joints
+  r_aperture: right_gripper

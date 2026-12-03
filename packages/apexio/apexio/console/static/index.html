@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>APEXIO · stream</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">APEXIO <span>stream</span></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="status">
+    <span id="conn-badge" class="badge off">OFFLINE</span>
+    <span id="route-badge" class="badge dim">ROUTE --</span>
+  </div>
+</header>
+
+<section class="goal-strip"><span id="task-status">Task: —</span>
+<button class="ctl-btn task-btn" data-task="resume">Resume task</button>
+<button class="ctl-btn task-btn" data-task="pause">Pause task</button>
+<button class="ctl-btn task-btn" data-task="cancel">Cancel task</button></section>
+<section class="goal-strip">
+  <span class="k">GOAL</span>
+  <span id="goal-text" class="goal-text none">—</span>
+  <span id="goal-meta" class="dim mono"></span>
+  <span class="grow"></span>
+  <span id="client-mode" class="pill dim">no client</span>
+</section>
+
+<main>
+  <section class="card stream-card">
+    <div class="stream-bar">
+      <div class="dim tiny">
+        X axis = the steps the client reported; every position is a real record on the stream (no interpolation). Wheel zooms · drag pans · click locks · ← → steps · Esc back to live
+      </div>
+      <div class="btns">
+        <button id="btn-axis" title="X axis: steps placed by client timestamp, or every step the same width">Axis: client time</button>
+        <button id="btn-zoom-out" title="Zoom out">−</button>
+        <button id="btn-zoom-in" title="Zoom in">+</button>
+        <button id="btn-fit" title="Show the whole session">All</button>
+        <button id="btn-live" class="on" title="Follow the latest step">Live</button>
+      </div>
+    </div>
+    <div class="stream-wrap" id="stream-wrap">
+      <canvas id="stream"></canvas>
+      <div id="tip" class="tip" hidden></div>
+    </div>
+  </section>
+
+  <section class="inspect">
+    <div class="inspect-head">
+      <h2 id="cur-title">step —</h2>
+      <span id="cur-sub" class="dim"></span>
+    </div>
+    <div class="inspect-grid">
+      <div class="card frames-card">
+        <h3>Cameras <span class="dim" id="frames-note"></span></h3>
+        <div class="frames-row">
+          <div class="frames" id="frames"></div>
+          <div class="sys2">
+            <div class="sys2-h">cognition_sys2 <span class="dim tiny">wake → reply → decision → report, aligned to this frame</span></div>
+            <ul id="sys2-list" class="feed sys2-feed"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The inference request of this step</h3>
+        <div id="req-card" class="body"></div>
+      </div>
+      <div class="card">
+        <h3>The chunks covering this step</h3>
+        <div id="chunk-card" class="body"></div>
+      </div>
+      <div class="card">
+        <h3>Around this step</h3>
+        <ul id="near-list" class="feed"></ul>
+      </div>
+      <div class="card">
+        <h3>Stage timing <span class="dim tiny">this session</span></h3>
+        <div id="stage-table" class="body"></div>
+      </div>
+      <div class="card">
+        <h3>System</h3>
+        <dl id="sys-kv" class="kv"></dl>
+        <details class="raw">
+          <summary class="dim">Channels</summary>
+          <table class="tbl" id="chan-tbl"><thead><tr>
+            <th>Channel</th><th>Window</th><th>Total</th><th>Steps</th><th>Readers</th>
+          </tr></thead><tbody></tbody></table>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="operator-bar">
+  <input id="text-input" class="text-input" type="text" placeholder="Operator instruction… (empty / none / null = clear_goal)" />
+  <button id="mic-btn" class="send-btn" title="Hold this button or F2 and speak; on release it is transcribed and sent. A hold under 0.5 s is ignored">Hold to talk</button>
+  <button id="send-btn" class="send-btn">Send</button>
+  <span class="ctl-group">
+    <button class="ctl-btn mark-btn" data-mark="enter" title="Record &quot;person in&quot;: writes one event (presence) only, does not wake the cognition_sys2; shortcut I">Person in</button>
+    <button class="ctl-btn mark-btn" data-mark="leave" title="Record &quot;person out&quot;: writes one event (presence) only, does not wake the cognition_sys2; shortcut O">Person out</button>
+  </span>
+  <span class="ctl-group">
+    <button class="ctl-btn" data-ctl="hold" title="command.hold: switch to the hold lane, keep the measured pose">HOLD</button>
+    <button class="ctl-btn" data-ctl="release" title="command.release: back to PerAction">RELEASE</button>
+    <button class="ctl-btn danger" data-ctl="estop" title="command.estop: hold and latch; only estop_release clears it">E-STOP</button>
+    <button class="ctl-btn" data-ctl="estop_release" title="command.estop_release: clear the e-stop latch; the robot keeps holding until a release">Release e-stop</button>
+  </span>
+  <span class="ctl-group trig-cfg" id="trig-cfg" title="trigger thresholds, calibrated against the live Δ_vis / state_error; Enter or Apply takes effect at the next step, a trigger restart goes back to its startup values">
+    <label>State<input data-cfg="state_threshold" type="number" min="0" step="any" /></label>
+    <label>Vision<input data-cfg="vision_threshold" type="number" min="0" step="any" title="the vision threshold during a sub-task (the robot moving)" /></label>
+    <label>Observe margin<input data-cfg="observe_vision_margin" type="number" min="0" step="any" title="with no goal and the robot still: the vision margin over the quiet baseline" /></label>
+    <button class="ctl-btn" id="trig-apply">Apply</button>
+  </span>
+  <span id="lane-badge" class="badge mono" title="control.lane: the selected lane / control.action: the lane that actually answered">LANE –</span>
+  <span id="operator-status" class="dim mono">idle</span>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

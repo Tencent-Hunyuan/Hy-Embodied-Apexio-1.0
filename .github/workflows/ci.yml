@@ -1,0 +1,72 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:                    # a newer push to the same ref cancels the run still going
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:                         # style, likely bugs, types: pyproject.toml holds the rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -e packages/apexio ruff==0.17.4 mypy==2.4.1 types-PyYAML pytest pytest-cov
+      - run: ruff check packages tests examples tools scripts
+      - run: ruff format --check packages tests examples tools scripts
+      - run: mypy
+
+  apexio:                       # the core package must install and pass without torch, on every supported Python
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python-version }}"}
+      - uses: actions/setup-node@v4          # tests/apexio/test_console.py runs the console's merge under node
+        with: {node-version: "20"}
+      - run: pip install -e packages/apexio ruff==0.17.4 mypy==2.4.1 types-PyYAML pytest pytest-cov
+      - run: python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('torch') is not None)"
+      # -rs: a skipped test is printed; the floor is line + branch coverage of the apexio package, the processes the
+      # tests start included ([tool.coverage.run] in pyproject.toml)
+      - run: python -m pytest -q -rs tests/apexio tests/test_layering.py tests/examples --cov --cov-fail-under=85
+
+  peraction:                    # CPU: data path, checkpoint init, tiny-model train step + deploy chunk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e packages/apexio -e "packages/apexio-peraction[train]" ruff==0.17.4 mypy==2.4.1 types-PyYAML pytest pytest-cov
+      - run: python -m pytest -q -rs tests/peraction
+
+  wheels:                       # the packages as pip installs them from a wheel: package data, imports, entry points
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install build
+      - run: python -m build --wheel --outdir dist packages/apexio && python -m build --wheel --outdir dist packages/apexio-peraction
+      - run: pip install dist/apexio-*.whl "$(ls dist/apexio_peraction-*.whl)[train]"
+      - run: python scripts/ci/check_wheels.py
+
+  locked:                       # the one-command environment (scripts/setup_env.sh and its lock) installs and passes everything
+    runs-on: ubuntu-latest
+    defaults:
+      run: {shell: "bash -el {0}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with: {miniforge-version: latest}
+      - uses: actions/setup-node@v4          # tests/apexio/test_console.py runs the console's merge under node
+        with: {node-version: "20"}
+      - run: bash scripts/setup_env.sh
+      - run: conda activate apexio && python -m pytest -q -rs

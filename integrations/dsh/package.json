@@ -1,0 +1,31 @@
+{
+  "name": "@apexio/dsh",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness (DSH) host plugin binding one session's Agent to the Apexio Cognition-Sys2 gateway.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/",
+    "README.md",
+    "README_zh.md"
+  ],
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": ">=0.2.2-rc.1 <0.3.0",
+    "@deepseek-ai/dsh-llm": "*",
+    "@deepseek-ai/dsh-tools": "*",
+    "@deepseek-ai/schemastery": "*"
+  },
+  "scripts": {
+    "test": "node --import ./test/dsh-resolve.mjs --test 'test/*.test.mjs'"
+  }
+}

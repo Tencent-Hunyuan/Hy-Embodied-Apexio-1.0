@@ -1,0 +1,7 @@
+# base.yaml with the state augmentation for the G2's relative hand poses (configs/embodiment/agibot_g2_eef.yaml).
+defaults:
+- base
+- _self_
+state_aug:                       # train: one rigid base transform of the relative poses (m per axis, rad)
+  root_pos: 0.1
+  root_rot: 0.055

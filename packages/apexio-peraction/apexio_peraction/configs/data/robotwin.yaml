@@ -1,0 +1,6 @@
+# RoboTwin post-training data (configs/embodiment/robotwin_joint14.yaml): base.yaml (RoboTwin's 15 fps; no state_aug, the
+# body has no relative poses). Build the stats once:
+#   apexio-peraction data stats --embodiment robotwin_joint14 --data-root <dataset> --stats-out <stats.safetensors>
+defaults:
+- base
+- _self_

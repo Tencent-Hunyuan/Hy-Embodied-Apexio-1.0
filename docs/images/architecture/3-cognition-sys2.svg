@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="600" viewBox="0 0 1340 600" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+  <title>Cognition-Sys2：监督层与可替换的决策方</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/>
+    </marker>
+    <style>
+      .zone { stroke-width: 1.5; rx: 16; }
+      .zt { font-size: 18px; font-weight: 600; fill: #3a4250; text-anchor: middle; }
+      .box { stroke-width: 2; rx: 10; }
+      .s { fill: #fdf1e3; stroke: #c8812a; }
+      .m { fill: #eef7ee; stroke: #4a9a4a; }
+      .n { fill: #f2f4f7; stroke: #8a93a3; }
+      .t1 { font-size: 17px; font-weight: 600; fill: #1d2430; text-anchor: middle; }
+      .t2 { font-size: 14px; fill: #4a5363; text-anchor: middle; }
+      .li { font-size: 15px; fill: #3a2a12; }
+      .e { stroke: #5b6472; stroke-width: 2; fill: none; }
+      .d { stroke: #3e8a3e; stroke-width: 2; fill: none; stroke-dasharray: 2 5; stroke-linecap: round; }
+      .el { font-size: 14px; fill: #2a3240; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+      .elg { font-size: 14px; font-weight: 600; fill: #2f6f2f; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <rect width="1340" height="600" fill="#ffffff"/>
+
+  <!-- command target -->
+  <rect class="box n" x="30" y="150" width="170" height="70"/>
+  <text class="t1" x="115" y="182">hub → control</text>
+  <text class="t2" x="115" y="205">执行命令、回执</text>
+
+  <!-- Cognition-Sys2 -->
+  <rect class="zone" x="230" y="30" width="590" height="540" fill="#fbf8f4" stroke="#e2d3bf"/>
+  <text class="zt" x="525" y="62">apexio cognition-sys2（运行在机器人侧）</text>
+
+  <rect class="box s" x="260" y="90" width="500" height="190"/>
+  <text class="t1" x="510" y="124">监督层（不可替换）</text>
+  <text class="li" x="290" y="162">· 维护任务与子任务状态</text>
+  <text class="li" x="290" y="192">· 疑似完成：先停稳，再问决策方</text>
+  <text class="li" x="290" y="222">· 导航到位：立即停下</text>
+  <text class="li" x="290" y="252">· 原地不动：报告卡住</text>
+  <text class="li" x="540" y="162">· 状态已变：丢弃过时决策</text>
+  <text class="li" x="540" y="192">· 一次一条命令，等回执</text>
+  <text class="li" x="540" y="222">· 只能选技能目录里的技能</text>
+  <text class="li" x="540" y="252">· 操作员的 hold 优先</text>
+
+  <path class="e" d="M258,185 H202" marker-end="url(#a)"/>
+  <text class="el" x="230" y="172" text-anchor="middle">命令</text>
+
+  <rect class="box m" x="370" y="400" width="320" height="100"/>
+  <text class="t1" x="530" y="440">决策方（可替换）</text>
+  <text class="t2" x="530" y="468">每次唤醒给出一个决策</text>
+
+  <path class="e" d="M460,282 V398" marker-end="url(#a)"/>
+  <text class="el" x="450" y="345" text-anchor="end">上下文 + 图像</text>
+  <path class="e" d="M600,398 V282" marker-end="url(#a)"/>
+  <text class="el" x="612" y="345">决策</text>
+
+  <!-- who can be the decider -->
+  <path class="d" d="M692,450 H770 Q790,450 790,430 V125 Q790,105 810,105 H958"/>
+  <path class="d" d="M790,260 Q790,240 810,240 H958"/>
+  <path class="d" d="M790,450 V475 Q790,495 810,495 H958"/>
+  <text class="elg" x="795" y="96">mode=oneshot（默认）</text>
+  <text class="elg" x="795" y="231">mode=external</text>
+  <text class="elg" x="795" y="486">mode=shadow</text>
+
+  <rect class="box m" x="960" y="60" width="350" height="90"/>
+  <text class="t1" x="1145" y="98">OpenAI 兼容模型</text>
+  <text class="t2" x="1145" y="124">cognition_sys2.model，一次调用一个决策</text>
+
+  <rect class="box m" x="960" y="200" width="350" height="80"/>
+  <text class="t1" x="1145" y="234">Cognition-Sys2 网关 :9300</text>
+  <text class="t2" x="1145" y="258">WebSocket + JSON，一个租约</text>
+
+  <path class="e" d="M1145,282 V318" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <rect class="box m" x="960" y="320" width="350" height="80"/>
+  <text class="t1" x="1145" y="354">你的 agent / harness</text>
+  <text class="t2" x="1145" y="378">持有租约，回答每一次唤醒</text>
+
+  <rect class="box m" x="960" y="450" width="350" height="90"/>
+  <text class="t1" x="1145" y="486">oneshot 驱动机器人</text>
+  <text class="t2" x="1145" y="512">外部 Cognition-Sys2 同样收到唤醒，决策只记录</text>
+</svg>

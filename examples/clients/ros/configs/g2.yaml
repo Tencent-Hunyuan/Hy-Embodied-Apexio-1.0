@@ -1,0 +1,92 @@
+# The AgiBot G2 through this example ROS 2 client, straight to `apexio-peraction serve core`, no control: pick a task in the
+# terminal, the arms go to examples/robots/agibot_g2/profile.yaml's arms_ready first (the base and the torso stay), then the
+# policy runs.
+#
+#   CUDA_VISIBLE_DEVICES=0 PYTHONPATH=packages/apexio:packages/apexio-peraction python -m apexio_peraction.cli serve core \
+#       --checkpoint-dir CKPT --host 127.0.0.1 --port 8850 --num-denoise-steps 10
+#   PYTHONPATH=packages/apexio python3 examples/clients/ros/ros2_node.py \
+#       --config examples/clients/ros/configs/g2.yaml --interact      # python3: the ROS 2 Humble one, rclpy sourced
+#
+# Topics, types, frames (base_link) and joint names as the robot reported them (2026-11-10); the G2's own wire client
+# builds the same 56-D state from the same topics. Only one client may drive the robot: stop any other client first.
+backend: policy
+server: 127.0.0.1:8850       # its own apexio-peraction serve core: the G2 profile's control holds 8848 (one client per server)
+instruction: ""              # nothing moves until a task is picked (--interact)
+tasks:                       # the training instructions, byte for byte (tasks.yaml of apexio_bench)
+  - "put the cup on the edge of the sink to the right hand side of the sink."
+  - "wipe off the stains nearby with the cloth on the right hand side of the sink."
+  - "close the box and arrange the wooden boxes neatly."
+  - "move to sink"
+  - "move from the front of the sink to the left hand side of the sink"
+  - "move to home"
+chunk: 15
+rate_hz: 15                  # the checkpoint's control_fps
+publish_hz: 100              # the G2 controller applies each command as is at 100 Hz (the G2's own client resamples too)
+inference_mode: serial       # parallel once serial works (README.md steps 8-9)
+# tracking_delay_s:          # set before parallel (README.md step 8): the arms reach a command about 0.30 s late,
+#   l_hand_pose_root: 0.30   # tracking_delay_ms of examples/clients/ros/report.py on one G2, 2026-11-19: median 302 ms,
+#   r_hand_pose_root: 0.30   # 270 to 337 over 12 parallel trials; serial measures more (387), it starts from rest
+dry_run: true                # false once a dry run's record looks right
+record: /tmp/apexio_g2_ros.jsonl
+# record_frames: /tmp/apexio_g2_frames  # the images of every request (tools/render_action_overlay.py record draws each chunk on them)
+estop_topic: /apexio/estop
+
+sync:
+  trigger: head
+
+cameras:                     # bgr8, head 400x640, wrists 528x640
+  head: {topic: /head/camera/color}
+  left_wrist: {topic: /left_wrist/camera/color}
+  right_wrist: {topic: /right_wrist/camera/color}
+
+state:
+  l_hand_pose_root: {topic: /left_wrist/pose, type: pose}
+  l_hand_wrench_root: {topic: /left_wrist/ft, type: wrench}
+  r_hand_pose_root: {topic: /right_wrist/pose, type: pose}
+  r_hand_wrench_root: {topic: /right_wrist/ft, type: wrench}
+  head_pose_root_pad: {type: constant, value: [0, 0, 0, 1, 0, 0, 0, 1, 0]}   # masked by the server
+  l_aperture: {topic: /whole_body/joint/state, type: joint_state, names: [idx31_gripper_l_inner_joint1]}
+  r_aperture: {topic: /whole_body/joint/state, type: joint_state, names: [idx71_gripper_r_inner_joint1]}
+  torso_pose_root: {topic: /torso/pose, type: pose}
+  base_se2_map: {topic: /map/pose, type: pose_se2}
+  base_velocity_body: {topic: /base_link/twist, type: twist_stamped}
+
+action:
+  l_hand_pose_root: {topic: /external/left_wrist/pose/command, type: pose, frame_id: base_link}
+  r_hand_pose_root: {topic: /external/right_wrist/pose/command, type: pose, frame_id: base_link}
+  l_aperture: {topic: /external/left_gripper/joint/command, type: joint_state, names: [idx31_gripper_l_inner_joint1],
+               names_topic: /external/left_gripper/joint/names}
+  r_aperture: {topic: /external/right_gripper/joint/command, type: joint_state, names: [idx71_gripper_r_inner_joint1],
+               names_topic: /external/right_gripper/joint/names}
+  base_velocity_body: {topic: /external/base_link/twist/command, type: twist_stamped, frame_id: base_link}
+unactuated: [torso_pose_root]    # torso control is off on this G2 (examples/robots/agibot_g2/profile.yaml layout.unactuated)
+# backend: control also needs base_se2_map here: control appends the integrated base pose to its action
+
+units:                       # gripper joint q: 0 open .. -0.9 closed is the data's 0 .. 1
+  l_aperture: [0.0, -0.9]
+  r_aperture: [0.0, -0.9]
+# The gripper logic is decided per task from the data's grasps (tools/inspect_server.py --grippers; the deploy guide's
+# "The gripper logic") and confirmed at STOP (mapping). Until then the model's command goes as is, and the client warns.
+# For the 2026-11 G2 demo tasks the right gripper held a cup at 0.54 and a cloth at 0.86 of the way, closed in about
+# 0.4 s and released in 0.3 s with the hand at 2 to 4 mm/s; a grasp for those, as an example:
+# grasp:
+#   r_aperture: {closed: -0.9099, opened: 0.0, close_above: 0.35, open_below: 0.5, open_floor: 0.25, confirm: 3,
+#                hand: r_hand_pose_root, still_mm_s: 10, lockout_s: 0.5}
+# The G2's own client snaps instead; its -0.6 (0.67 of the way) is never reached by a grasp that holds the cup:
+# snap:
+#   r_aperture: {threshold: -0.6, to: -0.9099, release: 0.1}
+# limits:                    # off; the G2's own client caps the base at 0.3 m/s and 0.5 rad/s
+#   base_velocity_body: 0.5
+
+start_pose:                  # examples/robots/agibot_g2/profile.yaml arms_ready, without the torso (not actuated) and the base (stays put)
+  min_duration_s: 2
+  timeout_s: 120
+  fields:
+    l_hand_pose_root: {target: [0.2833, 0.2771, 0.9082, -0.01637, -0.99983, 0.00836, 0.12865, -0.0104, -0.99164],
+                       tolerance: 0.01, max_velocity: 0.1, max_acceleration: 0.1,
+                       rotation_tolerance: 0.03, max_angular_velocity: 0.2, max_angular_acceleration: 0.3}
+    r_hand_pose_root: {target: [0.3109, -0.263, 0.9073, -0.08398, 0.99589, -0.03388, -0.16681, 0.01947, 0.9858],
+                       tolerance: 0.01, max_velocity: 0.1, max_acceleration: 0.1,
+                       rotation_tolerance: 0.03, max_angular_velocity: 0.2, max_angular_acceleration: 0.3}
+    l_aperture: {target: [0.0], tolerance: 0.01, max_velocity: 0.2, max_acceleration: 0.2}
+    r_aperture: {target: [0.0], tolerance: 0.01, max_velocity: 0.2, max_acceleration: 0.2}

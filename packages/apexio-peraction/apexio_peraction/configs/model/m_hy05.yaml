@@ -1,0 +1,9 @@
+# Hy-Embodied-Apexio-1.0 released m tier (Table 1): 1664 x 28 (26 heads), DINOv3 ViT-L/16, HY-Embodied-0.5
+# Cognition-Sys1.
+defaults:
+- s_hy05
+- _self_
+backbone:
+  dim: 1664
+  depth: 28
+  heads: 26

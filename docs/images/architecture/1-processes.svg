@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="680" viewBox="0 0 1400 680" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+  <title>Apexio 进程与连接</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/>
+    </marker>
+    <style>
+      .zone { fill: #fafbfc; stroke: #c9ced6; stroke-width: 1.5; rx: 14; }
+      .zt { font-size: 17px; font-weight: 600; fill: #3a4250; }
+      .box { stroke-width: 2; rx: 10; }
+      .fast { fill: #e8f1fb; stroke: #3b78c4; }
+      .slow { fill: #fdf1e3; stroke: #c8812a; }
+      .ext { fill: #eef7ee; stroke: #4a9a4a; }
+      .t1 { font-size: 17px; font-weight: 600; fill: #1d2430; text-anchor: middle; }
+      .t2 { font-size: 14px; fill: #4a5363; text-anchor: middle; }
+      .e { stroke: #5b6472; stroke-width: 2; fill: none; }
+      .el { font-size: 13px; fill: #3a4250; text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+      .lg { font-size: 14px; fill: #3a4250; }
+    </style>
+  </defs>
+  <rect width="1400" height="680" fill="#ffffff"/>
+
+  <!-- zones -->
+  <rect class="zone" x="20" y="40" width="230" height="560"/>
+  <text class="zt" x="135" y="70" text-anchor="middle">机器人</text>
+  <rect class="zone" x="290" y="40" width="760" height="560"/>
+  <text class="zt" x="670" y="70" text-anchor="middle">机器人侧 GPU 机器（相机画面只在这里）</text>
+  <rect class="zone" x="1090" y="40" width="290" height="560"/>
+  <text class="zt" x="1235" y="70" text-anchor="middle">网络上任意位置</text>
+
+  <!-- robot -->
+  <rect class="box fast" x="45" y="110" width="180" height="84"/>
+  <text class="t1" x="135" y="145">机器人客户端</text>
+  <text class="t2" x="135" y="170">ROS / 厂商 SDK</text>
+
+  <!-- robot side -->
+  <rect class="box fast" x="320" y="110" width="260" height="84"/>
+  <text class="t1" x="450" y="142">apexio control</text>
+  <text class="t2" x="450" y="167">控制进程：policy / prepare / hold</text>
+
+  <rect class="box fast" x="760" y="110" width="260" height="84"/>
+  <text class="t1" x="890" y="142">apexio-peraction serve core</text>
+  <text class="t2" x="890" y="167">动作块 + 对未来的预测</text>
+
+  <rect class="box slow" x="540" y="300" width="260" height="84"/>
+  <text class="t1" x="670" y="332">apexio hub</text>
+  <text class="t2" x="670" y="357">数据流分发、录制</text>
+
+  <rect class="box slow" x="320" y="480" width="260" height="84"/>
+  <text class="t1" x="450" y="512">apexio trigger</text>
+  <text class="t2" x="450" y="537">比对预测与现实，产生事件</text>
+
+  <rect class="box slow" x="760" y="480" width="260" height="84"/>
+  <text class="t1" x="890" y="512">apexio cognition-sys2</text>
+  <text class="t2" x="890" y="537">监督规则 + 可替换的决策方</text>
+
+  <!-- anywhere -->
+  <rect class="box ext" x="1120" y="250" width="230" height="74"/>
+  <text class="t1" x="1235" y="281">apexio console</text>
+  <text class="t2" x="1235" y="304">操作员界面</text>
+
+  <rect class="box ext" x="1120" y="360" width="230" height="74"/>
+  <text class="t1" x="1235" y="391">插件 / 外部设备</text>
+  <text class="t2" x="1235" y="414">ext.*、event</text>
+
+  <rect class="box ext" x="1120" y="480" width="230" height="84"/>
+  <text class="t1" x="1235" y="512">决策方</text>
+  <text class="t2" x="1235" y="537">大模型 API，或你的 agent</text>
+
+  <!-- edges -->
+  <path class="e" d="M227,152 H318" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="el" x="272" y="124">Robot Protocol</text>
+  <text class="el" x="272" y="140">v2 :9000</text>
+
+  <path class="e" d="M582,152 H758" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="el" x="670" y="140">Policy Protocol :8848</text>
+  <text class="el" x="670" y="176">每步一次请求</text>
+
+  <path class="e" d="M450,196 V250 Q450,262 462,262 H600 Q612,262 612,274 V298" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="el" x="462" y="232" style="text-anchor: start">control 的流 :9101（仅本机）</text>
+
+  <path class="e" d="M600,386 V420 Q600,432 588,432 H462 Q450,432 450,444 V478" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="e" d="M740,386 V420 Q740,432 752,432 H878 Q890,432 890,444 V478" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="el" x="670" y="452">订阅 / 写入事件与命令</text>
+
+  <path class="e" d="M802,330 H1060 Q1072,330 1072,318 V299 Q1072,287 1084,287 H1118" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="e" d="M802,354 H1060 Q1072,354 1072,366 V385 Q1072,397 1084,397 H1118" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="el" x="930" y="320">hub :9100</text>
+
+  <path class="e" d="M1022,522 H1118" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="el" x="1070" y="507">OpenAI API</text>
+  <text class="el" x="1070" y="545">或 :9300</text>
+
+  <!-- legend -->
+  <rect class="box fast" x="300" y="626" width="22" height="16" rx="4"/>
+  <text class="lg" x="330" y="639">快环：每个控制步都在跑</text>
+  <rect class="box slow" x="560" y="626" width="22" height="16" rx="4"/>
+  <text class="lg" x="590" y="639">慢环：有事件才动</text>
+  <rect class="box ext" x="790" y="626" width="22" height="16" rx="4"/>
+  <text class="lg" x="820" y="639">可以在别的机器上运行</text>
+</svg>

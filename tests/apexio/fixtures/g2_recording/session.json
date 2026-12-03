@@ -1,0 +1,18 @@
+{
+  "created": 1794200045.5278494,
+  "format": 4,
+  "role": "control",
+  "source": "a G2 run, 2026-11-08, sliced to the inputs trigger reads",
+  "channels": {
+    "control.goal": 2,
+    "control.lane": 3,
+    "meta.session": 1,
+    "meta.skills.instructions": 1,
+    "obs.image.head": 42,
+    "obs.state": 42,
+    "policy.predicted_state": 40,
+    "policy.output": 42,
+    "policy.vision": 84
+  },
+  "closed": 1794200045.5752823
+}

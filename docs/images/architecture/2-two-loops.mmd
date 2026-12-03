@@ -1,0 +1,24 @@
+sequenceDiagram
+  participant R as 机器人客户端
+  participant C as control
+  participant P as PerAction
+  participant T as trigger
+  participant B as Cognition-Sys2
+  participant M as 决策方
+  rect rgb(232, 241, 251)
+  loop 快环：每个控制步（G2 上 15 Hz）
+    R->>C: predict：上次请求以来的各帧
+    C->>P: 图像、状态、当前技能的指令
+    P-->>C: 动作块、进度、预测的状态与视觉
+    C-->>R: 当前 lane 的动作块
+    C--)T: obs.* / policy.*（经 hub）
+  end
+  end
+  rect rgb(253, 241, 227)
+  Note over T: 实测与预测比对：偏离、<br/>疑似完成、场景变化
+  T--)B: review 事件 + 关键帧
+  B->>M: 唤醒（wake）：上下文 + 图像
+  M-->>B: 决策
+  B--)C: 命令（set_goal / hold / release / finish …）
+  C--)B: 回执（report）
+  end

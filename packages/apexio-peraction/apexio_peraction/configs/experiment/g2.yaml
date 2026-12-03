@@ -1,0 +1,8 @@
+# @package _global_
+# AgiBot G2 end-to-end training recipe: s-tier PerAction core with RynnBrain1.1-2B / Qwen3.5 Cognition-Sys1.
+# Use with: apexio-peraction train +experiment=g2 ...
+defaults:
+- override /embodiment: agibot_g2_eef
+- override /model: s_qwen35
+- override /data: g2
+- _self_

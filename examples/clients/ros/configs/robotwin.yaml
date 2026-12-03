@@ -1,0 +1,93 @@
+# Example robot client config: a dual-arm robot in joint space (6 joints + a gripper per arm, a head and two wrist
+# cameras), the field names of apexio_peraction/configs/embodiment/robotwin_joint14.yaml. Every name under state / action /
+# cameras is a field or camera of the server: the client prints the server's list at start-up and refuses to run when
+# they differ. Topics and joint names are placeholders for your robot's.
+
+backend: policy              # policy: `apexio-peraction serve core` directly | control: `apexio control` (examples/robots/robotwin/profile.yaml)
+server: 127.0.0.1:8848       # apexio-peraction serve core --port, or control.port (Robot Protocol v2, default 9000)
+instruction: "adjust the bottle"   # the training text byte for byte (control: optional, sent once as the goal)
+chunk: 15                    # policy backend: actions per request (control reports its own)
+rate_hz: 15                  # one action per learned step: fps / round(fps / 15) of the training data
+# publish_hz: 100            # a controller that applies each command as is (forward controller, raw position
+                             # interface): its rate, linear between the steps. Unset when the controller interpolates
+                             # on its own (JointTrajectoryController, MoveIt Servo, a smoothing vendor driver)
+inference_mode: serial       # serial: the robot holds while the next chunk is computed (bring-up, the reference run)
+                             # parallel: the next chunk is computed while the current one runs (once serial works)
+# replan_steps: 8            # request the next chunk once this many actions of the current one ran (default: the
+                             # whole chunk serial, half parallel; parallel asks earlier when the latency needs it)
+# tracking_delay_s:          # per field, s: the controller reaches a command this late. Measured, not guessed:
+#   l_joints: 0.12           # tracking_delay_ms of examples/clients/ros/report.py on a serial run. The client leads each
+#   r_joints: 0.12           # field by it minus what the model leads by already (/info data.action_lead_s)
+# action_lead_s: {}          # that lead per field, only for a server whose /info does not report it
+request_timeout_s: 5.0       # a request with no reply this long: stop publishing and exit
+# max_chunk_age_s: 2.0       # drop a chunk planned on an older observation (default: twice the chunk's duration)
+dry_run: true                # compute and log actions, publish nothing; set false only once the logs look right
+record: /tmp/apexio_ros_client.jsonl   # per step: state, action, chunk; per chunk: its actions and latency
+# record_frames: /tmp/apexio_ros_frames  # the images of every request (tools/render_action_overlay.py record draws each chunk on them)
+estop_topic: /apexio/estop   # std_msgs/Bool: true stops publishing, false resumes
+
+sync:
+  trigger: head              # one observation per frame of this camera; every other source: the nearest message
+  tolerance_s: 0.04          # ... within this of the trigger frame's stamp (per source: tolerance_s in its entry)
+  stale_s: 0.5               # a trigger frame older than this: no observation, nothing published (the robot holds)
+
+cameras:                     # image: sensor_msgs/Image (rgb8 / bgr8 / rgba8 / bgra8 / mono8) | compressed
+  head: {topic: /camera_head/color/image_raw}
+  left_wrist: {topic: /camera_left/color/image_raw/compressed, type: compressed}
+  right_wrist: {topic: /camera_right/color/image_raw/compressed, type: compressed}
+
+state:                       # joint_state (by names) | pose (PoseStamped -> xyz + rot6d) | odom_se2 (Odometry -> x, y,
+                             # yaw) | odom_twist (Odometry -> vx, vy, wz) | pose_se2 (PoseStamped -> x, y, yaw) |
+                             # twist_stamped (TwistStamped -> vx, vy, wz) | wrench (WrenchStamped -> force, torque) |
+                             # float_array | float | constant (no topic: `value`, for a field the server zeroes anyway)
+  l_joints: {topic: /puppet_left/joint_states, type: joint_state, names: [waist, shoulder, elbow, forearm_roll, wrist_angle, wrist_rotate]}
+  l_aperture: {topic: /puppet_left/joint_states, type: joint_state, names: [gripper]}
+  r_joints: {topic: /puppet_right/joint_states, type: joint_state, names: [waist, shoulder, elbow, forearm_roll, wrist_angle, wrist_rotate]}
+  r_aperture: {topic: /puppet_right/joint_states, type: joint_state, names: [gripper]}
+  # l_hand_pose_root: {topic: /left_arm/ee_pose, type: pose}                # an end-effector pose field
+  # base_se2_map: {topic: /odom, type: odom_se2}                            # a mobile base: map pose ...
+  # base_velocity_body: {topic: /odom, type: odom_twist}                    # ... and body velocity, one Odometry
+  # head_pose_root_pad: {type: constant, value: [0, 0, 0, 1, 0, 0, 0, 1, 0]}  # a padding field nothing publishes
+
+action:                      # joint_state (by names) | pose (PoseStamped) | twist (Twist: vx, vy, wz) |
+                             # twist_stamped (TwistStamped, `frame_id`) | float_array | float
+  l_joints: {topic: /puppet_left/arm_command, type: joint_state, names: [waist, shoulder, elbow, forearm_roll, wrist_angle, wrist_rotate]}
+  l_aperture: {topic: /puppet_left/gripper_command, type: float}
+  r_joints: {topic: /puppet_right/arm_command, type: joint_state, names: [waist, shoulder, elbow, forearm_roll, wrist_angle, wrist_rotate]}
+  r_aperture: {topic: /puppet_right/gripper_command, type: float}
+  # l_hand_pose_root: {topic: /left_arm/ee_target, type: pose, frame_id: base_link}
+  # base_velocity_body: {topic: /cmd_vel, type: twist}
+# unactuated: [base_se2_map]    # control appends the integrated base pose to its action; the twist drives the base
+
+# limits:                    # off by default. Per step: max |action - measured state| over the field (|action| when the
+                             # state has no such field). Over it: stop publishing and exit. Scale with rate_hz
+#   l_joints: 0.1            # rad per step
+#   r_joints: 0.1
+#   l_hand_pose_root: 0.03
+#   base_velocity_body: 0.3  # |vx|, |vy|, |wz|
+
+units:                       # backend policy only: the robot value at data 0 and at data 1 (control converts grippers);
+                             # the state is clipped to [0, 1], the range of the data
+  l_aperture: [0.0, 0.08]    # e.g. a gripper whose driver takes 0 .. 0.08 m while the data holds 0 .. 1
+  r_aperture: [0.0, 0.08]
+
+# grasp:                     # optional, a gripper as close / open events, every value from the tasks' grasps
+                             # (tools/inspect_server.py --grippers; the deploy guide's "The gripper logic"); shares of
+                             # the way from opened to closed, both in robot units
+#   l_aperture: {closed: 0.0, opened: 0.08, close_above: 0.35, open_below: 0.5, open_floor: 0.25, confirm: 3,
+#                hand: l_hand_pose_root, still_mm_s: 10, lockout_s: 0.5}   # hand: a pose state field
+# snap:                      # optional gripper close snap, robot units (after `units` / control's conversion): past
+                             # threshold towards `to` the command becomes `to`; it follows again once it opens by release
+#   l_aperture: {threshold: 0.02, to: 0.0, release: 0.01}   # this gripper closes towards 0 m
+#   r_aperture: {threshold: 0.02, to: 0.0, release: 0.01}   # (G2: -0.6, -0.9099, 0.1; examples/clients/ros/configs/g2.yaml)
+
+# tasks:                     # --interact: number + Enter switches to one, the same number again restarts it
+#   - "adjust the bottle"
+#   - "put the bottle in the basket"
+
+# start_pose:                # before every task: these fields go here first (robot units), then the policy runs
+#   min_duration_s: 2
+#   timeout_s: 30
+#   fields:
+#     l_joints: {target: [0, -0.96, 1.16, 0, -0.3, 0], tolerance: 0.02, max_velocity: 0.5, max_acceleration: 0.5}
+#     r_joints: {target: [0, -0.96, 1.16, 0, -0.3, 0], tolerance: 0.02, max_velocity: 0.5, max_acceleration: 0.5}

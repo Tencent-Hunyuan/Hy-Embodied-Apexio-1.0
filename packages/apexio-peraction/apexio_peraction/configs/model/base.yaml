@@ -1,0 +1,11 @@
+# No model picked. Post-training builds the model of the pretrained directory it starts from:
+#   --config-dir <pretrained directory> model=<name>          (its model/<name>.yaml)
+# Packaged model tiers live in configs/model/{nano_hy05,s_hy05,m_hy05,s_qwen35}.yaml;
+# end-to-end robot recipes live in configs/experiment/{g2,robotwin}.yaml (+experiment=g2).
+cognition_sys1: ???
+vision: ???
+backbone: ???
+layout: ???
+flow: ???
+loss: ???
+readout: ???

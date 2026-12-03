@@ -1,0 +1,20 @@
+policy_name: ApexioPerAction
+protocol: ws
+host: localhost
+port: null
+bench_name: null
+task_name: null
+ckpt_name: null        # a PerAction run dir (path), or its name under checkpoints/
+env_cfg_type: null     # aloha_agilex for RoboTwin
+seed: null
+action_type: null      # joint
+gpu_id: null
+eval_batch: false      # one episode per policy server
+
+denoise_steps: 10
+replan_steps: 15       # execute the whole chunk before replanning
+compile: false         # true: CUDA-graph the prefix / denoise passes (minutes of warm-up per server)
+# false: fp32 weights under bf16 autocast, as the published RoboTwin numbers ran (the release server's actions are
+# bit-identical to the training code's deploy then); true: bf16 weights, actions differ by up to ~0.01 rad
+bf16_weights: false
+request_timeout_s: 300.0

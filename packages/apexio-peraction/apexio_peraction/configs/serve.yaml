@@ -1,0 +1,31 @@
+# --- Base deploy settings ---
+checkpoint_dir: null           # Default checkpoint dir; --checkpoint-dir overrides
+device: cuda:0
+cognition_sys1_url: null       # ws://host:8849 of `apexio-peraction serve cognition-sys1`; skips local Cognition-Sys1
+server:
+  host: "127.0.0.1"            # loopback; the interface address for a client on another machine (no auth)
+  port: 8848                   # WebSocket port
+
+# --- Inference (cfg.inference); same-name CLI overrides --num-denoise-steps / --inference-horizon ---
+inference:
+  num_denoise_steps: 4
+  inference_horizon: null      # actions executed per generated chunk; null = full chunk
+
+# --- Deploy-time optimizations (cfg.optimization) ---
+optimization:
+  bf16_weights: true           # fp32 params -> bf16 (training's FSDP param_dtype); false = fp32 + autocast
+
+  compile:
+    enabled: true              # true enables architecture-specific compile fast paths
+    prefix:
+      enabled: true
+      torch_mode: reduce-overhead  # CUDA-graph Stage 1 context prefix (DINO + prefix layers)
+      dynamic: false
+    denoise:
+      enabled: true
+      torch_mode: reduce-overhead  # CUDA-graph Stage 1 Action Expert denoising step; "default" = compile only
+      dynamic: false
+    prediction:
+      enabled: true
+      torch_mode: reduce-overhead  # CUDA-graph Stage 2 KV-cached Prediction Expert step; "default" = compile only
+      dynamic: false

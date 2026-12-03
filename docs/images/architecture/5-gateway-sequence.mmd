@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant A as 你的 agent
+  participant G as Cognition-Sys2 网关
+  participant B as Cognition-Sys2
+  A->>G: hello（version 1, client_id）
+  G-->>A: welcome：prompt（协议说明）、status
+  B->>G: 有事件：打开一个 wake
+  G-->>A: wake（wake_id、context、pictures）
+  opt 决策前再看一眼
+    A->>G: observe / status
+    G-->>A: 最新画面 / 当前状态
+  end
+  A->>G: decide（wake_id, decision）
+  G->>B: 决策
+  B-->>G: applied / dropped / failed
+  G-->>A: reply（结果、实际执行的决策）
+  Note over G,A: 决策到达前状态已变：<br/>wake_cancelled，等下一个 wake

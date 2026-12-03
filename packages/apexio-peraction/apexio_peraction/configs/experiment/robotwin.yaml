@@ -1,0 +1,18 @@
+# @package _global_
+# RoboTwin 2.0 end-to-end training recipe: s-tier PerAction core with task_views prompt layout, from the packaged
+# model config (set model.cognition_sys1.model_path). Post-training a released checkpoint takes its own model config
+# instead: --config-dir <pretrained directory> model=<name> (examples/benchmarks/robotwin/README.md).
+# Use with: apexio-peraction train +experiment=robotwin ...
+defaults:
+- override /embodiment: robotwin_joint14
+- override /model: s_qwen35
+- override /data: robotwin
+- _self_
+model:
+  cognition_sys1:
+    prompt_template: task_views
+    system_prompt: Interpret the manipulation task using the episode-start images. Preserve the manipulated object,
+      its destination, and any explicitly stated spatial, ordering, or arm constraints.
+training:
+  num_epochs: 50   # RoboTwin's budget: 50 epochs, no step cap (everywhere else min(35000 steps, 10 epochs))
+  max_steps: null

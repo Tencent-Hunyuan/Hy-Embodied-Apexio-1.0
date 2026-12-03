@@ -1,0 +1,32 @@
+# apexio control for examples/clients/ros/configs/robotwin.yaml with `backend: control` (the RoboTwin joint-14 body):
+#   apexio-peraction serve core --checkpoint-dir RUN_DIR --host 127.0.0.1 --port 8848
+#   apexio control --profile examples/robots/robotwin/profile.yaml
+#   apexio hub --profile examples/robots/robotwin/profile.yaml
+control:
+  policy:
+    url: 127.0.0.1:8848
+    actions_per_chunk: 15
+    control_fps: 15.0
+  layout:
+    embodiment: robotwin_joint14
+    cameras:
+      head: {policy_name: head_camera, warmup_shape: [480, 640, 3]}
+      left_wrist: {policy_name: left_wrist_camera, warmup_shape: [480, 640, 3]}
+      right_wrist: {policy_name: right_wrist_camera, warmup_shape: [480, 640, 3]}
+    state_fields:
+      - [l_joints, 6, joint_position]
+      - [l_aperture, 1, gripper_aperture]
+      - [r_joints, 6, joint_position]
+      - [r_aperture, 1, gripper_aperture]
+    model_action_fields:
+      - [l_joints, 6, joint_position]
+      - [l_aperture, 1, gripper_aperture]
+      - [r_joints, 6, joint_position]
+      - [r_aperture, 1, gripper_aperture]
+    gripper: {state_indices: [6, 13], action_indices: [6, 13], open: 0.0, closed: 0.08}
+  host: 0.0.0.0
+  port: 9000
+  health_port: 9001
+hub:
+  recording:
+    dir: /tmp/apexio_sessions/ros

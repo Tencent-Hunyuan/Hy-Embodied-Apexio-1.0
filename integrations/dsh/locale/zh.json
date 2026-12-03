@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Apexio 机器人 Cognition-Sys2",
+    "description": "把一个会话接到 Apexio 机器人的 Cognition-Sys2 网关：机器人的唤醒连同相机画面作为消息送达，Agent 用 apexio_decide 作答。"
+  }
+}

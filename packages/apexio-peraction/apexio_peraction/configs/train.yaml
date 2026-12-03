@@ -1,0 +1,81 @@
+# Post-training: apexio-peraction train --config-dir <pretrained directory> model=<name> embodiment=<robot> \
+#   data.data_root=... data.normalization_stats_path=... training.init_weights_path=<checkpoint init output>
+# End-to-end packaged recipes: apexio-peraction train +experiment=g2 (or +experiment=robotwin) ...
+defaults:
+- embodiment: ???       # the robot body: cameras, state / action fields, conventions (configs/embodiment/)
+- model: base           # none: the pretrained directory's model/<name>.yaml (base.yaml says how)
+- data: base
+- _self_
+training:
+  debug: false
+  # 5e-5 is the LR at a global batch of 128; this default is 3.5e-5 = 5e-5 * sqrt(64 / 128) for batch 64.
+  learning_rate: 3.5e-5
+  adam_betas:
+  - 0.9
+  - 0.95
+  adam_fused: false
+  weight_decay: 0.01
+  decay_1d_params: false
+  max_grad_norm: 1.0
+  num_epochs: 10
+  max_steps: 35000
+  batch_size: 8               # per GPU: global = batch_size x GPUs x gradient_accumulation_steps (64 here)
+  gradient_accumulation_steps: 1
+  lr_scheduler: cosine
+  warmup_ratio: 0.05
+  lr_min_ratio: 0.01
+  mixed_precision: bf16
+  zero_stage: 2
+  distributed: hsdp_zero2
+  hsdp_shard_size: null
+  eval_steps: null
+  eval_at_steps: []
+  action_eval:
+    samples_per_task: 88
+    batch_size: 8
+    denoise_steps:
+    - 10
+    - 4
+    noise_seed: 0
+    components: null
+    per_task: true
+    hold_baseline: true
+    instruction_swap: false
+  # in-training consequence-prediction images (keys: train/prediction_visualizer.py); off when null.
+  prediction_visualizer: null
+  metrics_log_steps: 10
+  grad_diagnostics: true
+  grad_spike_ratio: 5.0
+  grad_spike_history: 2000
+  profile: null
+  input_timing_steps: 0
+  initialize_model_on_cpu: false
+  offload_optimizer_device: none
+  output_path: outputs/peraction
+  save_steps: 10000
+  save_full_states_for_resume: false
+  keep_last_k_checkpoints: 1
+  finetune_checkpoint_path: null
+  resume_checkpoint_path: null
+  init_weights_path: null
+  init_weights_new_prefixes: []
+  start_step: 0
+  dataset_num_workers: 8
+  dataset_prefetch_factor: null
+  dataset_in_order: true
+  gc_interval: null
+  gc_full_interval: 1000
+project:
+  seed: 42
+  swanlab:
+    project: null    # off; a name turns it on (needs `swanlab login`)
+    run_name: null
+    workspace: null
+hydra:
+  run:
+    # one directory per node (torchrun's GROUP_RANK): nodes started in the same second on a shared disk collided here
+    dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}_node${oc.env:GROUP_RANK,0}
+  job_logging:
+    formatters:
+      simple:
+        format: '[%(asctime)s][rank ${oc.env:RANK,0}][%(name)s][%(levelname)s] - %(message)s'

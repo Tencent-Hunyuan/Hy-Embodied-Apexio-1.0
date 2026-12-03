@@ -1,0 +1,8 @@
+issuers:
+  operator:
+    priority: 30
+    commands: [set_goal, clear_goal, hold, release, estop, estop_release]
+    bypass_supersede: true
+  cognition_sys2:
+    priority: 20
+    commands: [set_goal, clear_goal, hold, release, finish]

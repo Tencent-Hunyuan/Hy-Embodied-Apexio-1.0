@@ -1,0 +1,172 @@
+# AgiBot G2 reference deployment: one section per component (apexio <component> --profile examples/robots/agibot_g2/profile.yaml).
+# Credentials are never written here: each section names the environment variable that holds its key.
+control:
+  policy:
+    url: 127.0.0.1:8848        # PerAction server already listening on this machine
+    actions_per_chunk: 15
+    control_fps: 15.0
+    future_steps: 15           # the predicted frame is this many steps ahead (checkpoint frame_offsets[1])
+    vision_predictor: prediction  # prediction | intent_decoder: which vision prediction feeds policy.vision
+    prediction: true           # Stage 2 prediction rollout: predicted state (policy.predicted_state) & vision
+  layout:
+    embodiment: agibot_g2_eef
+    cameras:
+      head: {aliases: [head, top_head], policy_name: head_camera, warmup_shape: [400, 640, 3]}
+      left_wrist: {aliases: [left_wrist, hand_left], policy_name: left_wrist_camera, warmup_shape: [528, 640, 3]}
+      right_wrist: {aliases: [right_wrist, hand_right], policy_name: right_wrist_camera, warmup_shape: [528, 640, 3]}
+    state_fields:                # [name, dim, kind], the 56-D wire state in order
+      - [l_hand_pose_root, 9, eef_pose]
+      - [l_hand_wrench_root, 6, eef_wrench]
+      - [r_hand_pose_root, 9, eef_pose]
+      - [r_hand_wrench_root, 6, eef_wrench]
+      - [head_pose_root_pad, 9, padding]
+      - [l_aperture, 1, gripper_aperture]
+      - [r_aperture, 1, gripper_aperture]
+      - [torso_pose_root, 9, eef_pose]
+      - [base_se2_map, 3, base_pose_se2]
+      - [base_velocity_body, 3, base_velocity_se2]
+    model_action_fields:         # the 32-D policy chunk in order; the wire action appends base_se2_map
+      - [l_hand_pose_root, 9, eef_pose]
+      - [r_hand_pose_root, 9, eef_pose]
+      - [l_aperture, 1, gripper_aperture]
+      - [r_aperture, 1, gripper_aperture]
+      - [torso_pose_root, 9, eef_pose]
+      - [base_velocity_body, 3, base_velocity_se2]
+    base: {pose: base_se2_map, velocity: base_velocity_body}
+    limits: {base_velocity_body: [0.5, 0.1, 0.6]}      # |vx|, |vy| m/s, |wz| rad/s
+    gripper: {state_indices: [39, 40], action_indices: [18, 19], open: 0.0, closed: -0.9}
+    parts:                       # wire action fields per body part; skills.<id>.active_part releases one
+      base: [base_velocity_body, base_se2_map]
+      arms: [l_hand_pose_root, r_hand_pose_root, l_aperture, r_aperture]
+    unactuated: [torso_pose_root]
+  host: 0.0.0.0
+  port: 9000
+  idle_timeout_s: -1
+  stream_port: 9101
+  realtime_window_s: 15.0
+  log_dir: /tmp/apexio_control
+  health_port: 9001
+  authority: ""
+  task_mode: event
+  hold_without_goal: true
+
+  skills:
+    navigate_to_sink:
+      instruction: "move to sink"
+      active_part: base
+      description: "Drive from the home position to right in front of the sink. Use it first when the tea room is empty and the sink counter needs a look or tidying; do not use it while someone is near the counter. (Watch region: the path from home to the sink)"
+      done_image: skills/navigate_to_sink.jpg
+      arrival: {tolerance: 0.3, rotation_tolerance: 0.35}
+      start_pose:
+        min_duration_s: 2
+        timeout_s: 120
+        fields:
+          base_se2_map: {<<: &base_motion {tolerance: 0.05, max_velocity: 0.4, max_acceleration: 0.2,
+                                           rotation_tolerance: 0.05, max_angular_velocity: 0.4, max_angular_acceleration: 0.6},
+                         target: [0.137, 0.2185, 0.0]}
+          torso_pose_root: &torso_stand {tolerance: 0.01, max_velocity: 0.03, max_acceleration: 0.03,
+                                         rotation_tolerance: 0.03, max_angular_velocity: 0.03, max_angular_acceleration: 0.03,
+                                         target: [0.2008, 0.0, 1.2867, 0.94007, 0.0, -0.34099, -0.34099, 0.0, -0.94007]}
+      end_pose:
+        min_duration_s: 2
+        timeout_s: 120
+        fields:
+          base_se2_map: {<<: *base_motion, target: [2.383, 0.749, -0.8034]}
+          torso_pose_root: *torso_stand
+    put_cup_right_of_sink:
+      instruction: "put the cup on the edge of the sink to the right hand side of the sink."
+      active_part: arms
+      description: "The robot is in front of the sink and a cup stands on the sink's front edge; pick it up and put it to the right of the sink. Skip it when there is no cup; do it first when the cup is in the way of wiping the stains. (Watch region: the front of the sink)"
+      done_image: skills/put_cup_right_of_sink.jpg
+      start_pose: &arms_ready
+        min_duration_s: 2
+        timeout_s: 120
+        fields: &arm_fields
+          l_hand_pose_root: {<<: &hand_motion {tolerance: 0.01, max_velocity: 0.1, max_acceleration: 0.1,
+                                               rotation_tolerance: 0.03, max_angular_velocity: 0.2, max_angular_acceleration: 0.3},
+                             target: [0.2833, 0.2771, 0.9082, -0.01637, -0.99983, 0.00836, 0.12865, -0.0104, -0.99164]}
+          r_hand_pose_root: {<<: *hand_motion,
+                             target: [0.3109, -0.263, 0.9073, -0.08398, 0.99589, -0.03388, -0.16681, 0.01947, 0.9858]}
+          l_aperture: &gripper {target: [0.0], tolerance: 0.01, max_velocity: 0.2, max_acceleration: 0.2}
+          r_aperture: *gripper
+          torso_pose_root: *torso_stand
+      end_pose: *arms_ready
+    wipe_stains:
+      instruction: "wipe off the stains nearby with the cloth on the right hand side of the sink."
+      active_part: arms
+      description: "The robot is in front of the sink and the counter next to it has stains or water; wipe them off with the cloth to the right of the sink. Skip it when the counter is clean. (Watch region: the front of the sink)"
+      done_image: skills/wipe_stains.jpg
+      start_pose: *arms_ready
+      end_pose: *arms_ready
+    navigate_to_sink_left:
+      instruction: "move from the front of the sink to the left hand side of the sink"
+      active_part: base
+      description: "Move sideways from the front of the sink to its left side (in front of the wooden boxes); the boxes can only be tidied from there. Use it only in front of the sink, after the cup and the stains there are done; from the home position go to the sink first. (Watch region: the path from here to the left of the sink)"
+      done_image: skills/navigate_to_sink_left.jpg
+      arrival: {tolerance: 0.3, rotation_tolerance: 0.35}
+      start_pose:
+        min_duration_s: 2
+        timeout_s: 20
+        fields:
+          base_se2_map: {<<: *base_motion, target: [2.383, 0.749, -0.8034]}
+          torso_pose_root: *torso_stand
+      end_pose: &sink_left
+        min_duration_s: 2
+        timeout_s: 20
+        fields:
+          base_se2_map: {<<: *base_motion, target: [3.0115, 1.2715, -0.7805]}
+          torso_pose_root: *torso_stand
+    tidy_wooden_box:
+      instruction: "close the box and arrange the wooden boxes neatly."
+      active_part: arms
+      description: "The robot is at the left of the sink (navigate_to_sink_left first) and the wooden boxes on the counter are open or out of line; close them and push them to their place against the wall. Skip it when the boxes are already neat. Afterwards go back home with navigate_to_home_position. (Watch region: the counter in front, left of the sink)"
+      done_image: skills/tidy_wooden_box.jpg
+      start_pose: *arms_ready
+      end_pose: *arms_ready
+    navigate_to_home_position:
+      instruction: "move to home"
+      active_part: base
+      description: "When the counter is tidy or needs nothing, go back to the home position from the front or the left of the sink; on arrival end this sub-task (idle) and keep observing for the standing task. (Watch region: the path from here to the home position)"
+      done_image: skills/navigate_to_home_position.jpg
+      arrival: {tolerance: 0.5, rotation_tolerance: 0.35}
+      start_pose:
+        min_duration_s: 2
+        timeout_s: 120
+        fields:
+          base_se2_map: {<<: *base_motion, target: [2.383, 0.749, -1.3270]}
+          torso_pose_root: *torso_stand
+      end_pose:
+        min_duration_s: 2
+        timeout_s: 120
+        fields:
+          base_se2_map: {<<: *base_motion, target: [0.137, 0.2185, 0.0]}
+          torso_pose_root: {<<: *torso_stand,
+                            target: [0.2008, 0.0, 1.1567, 1.0, 0.0, 0.0, 0.0, 0.0, -1.0]}
+
+hub:
+  host: 127.0.0.1
+  port: 9100
+  recording:
+    dir: /tmp/apexio_sessions/g2
+    image_long_side: 384
+
+trigger:
+  gate:
+    enabled: false
+    model: qwen3.5-27b
+    base_url: http://127.0.0.1:8000/v1
+    api_key_env: APEXIO_TRIGGER_GATE_API_KEY
+  watch_region: the counter, sink, coffee machine and the floor in front of them
+
+cognition_sys2:
+  model: ""
+  base_url: ""
+  api_key_env: APEXIO_COGNITION_SYS2_API_KEY
+  reasoning_effort: low
+  period_s: 0
+  notes: notes.md
+
+console:
+  host: 127.0.0.1
+  port: 8800
+  task_mode: event

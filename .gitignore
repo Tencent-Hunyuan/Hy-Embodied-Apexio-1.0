@@ -1,0 +1,32 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.coverage*
+htmlcov/
+.venv/
+venv/
+node_modules/
+
+# run artifacts
+sessions/
+outputs/
+logs/
+*.log
+checkpoints/
+swanlog/
+
+# secrets
+keys/
+*.env
+.env.*
+
+# editors / OS
+.vscode/
+.idea/
+.cursor/
+.DS_Store
