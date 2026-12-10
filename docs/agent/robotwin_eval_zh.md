@@ -56,7 +56,7 @@ RoboTwin 2.0 闭环评测的 agent 指引（路线 B）；要先重新后训练�
 要和公开成绩可比，必须保持评测协议：每套 50 个任务 × 每任务 25 个 episode，关节动作，`denoise_steps` 10，
 `replan_steps` 15（执行完整个 chunk），seed 0，`compile` false，`bf16_weights` false（见 `deploy.yml`）。
 
-公开成绩见[技术报告](../Hy-Embodied-Apexio-1.0.pdf)的 RoboTwin 2.0 表格（Table 5–7；Table 6 也在 README 的
+公开成绩见[技术报告](https://arxiv.org/abs/2612.13810)的 RoboTwin 2.0 表格（Table 5–7；Table 6 也在 README 的
 [实验结果](../../README_zh.md#实验结果)里）：50 个任务的平均成功率（%），`demo_clean` (C2C) / `demo_randomized` (C2R)。
 
 [路线 C](post_train_zh.md#c-在-robotwin-上后训练)的默认值和技术报告的 Stage 2 配方（Table 9）是两套训练预算，所以汇报成绩时要写明用的是哪套后训练配方。

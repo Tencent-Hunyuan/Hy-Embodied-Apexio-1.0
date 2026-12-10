@@ -8,9 +8,9 @@
 
 <p><b>Tencent Robotics X &nbsp;·&nbsp; Futian Laboratory &nbsp;·&nbsp; Tencent Hy Team</b></p>
 
-<!-- TODO(release): the arXiv and project page badges once they are published. -->
+<!-- TODO(release): the project page badge once it is published. -->
 <p>
-  <a href="docs/Hy-Embodied-Apexio-1.0.pdf"><img src="https://img.shields.io/badge/Technical_Report-PDF-B31B1B?logo=adobeacrobatreader&logoColor=white" alt="Technical Report"></a>
+  <a href="https://arxiv.org/abs/2612.13810"><img src="https://img.shields.io/badge/arXiv-2612.13810-B31B1B?logo=arxiv&amp;logoColor=white" alt="arXiv:2612.13810"></a>
   <a href="https://huggingface.co/collections/tencent/hy-embodied-apexio-10"><img src="https://img.shields.io/badge/Hugging_Face-Models-FFD21E?logo=huggingface&logoColor=black" alt="Hugging Face"></a>
 </p>
 
@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/70ee3b15-4ead-4a28-a470-de64c2bfbe03
 
 For an embodied agent (an intelligent robot) to run continuously and autonomously in open environments, driven by external tasks and internal needs, it has to balance continuous perception, cognitive capability, response speed and compute cost. To this end, Tencent Robotics X, Futian Laboratory and the Tencent Hy Team release Hy-Embodied-Apexio-1.0 (Apexio). Apexio is a Stratified Embodied AI Architecture: the Always-On Perception–Action tier (PerAction) continuously perceives the external environment and the robot's internal state, executes actions and predicts their consequences; the On-Demand fast and slow Cognition tier handles complex task understanding, reasoning and planning; the Reflexive Execution tier handles high-frequency body control and physical feedback. Facing external tasks and internal needs, the system combines prediction errors with task progress to allocate the capabilities of each tier dynamically, forming a continuously running stratified collaboration loop.
 
-**Technical report:** [Hy-Embodied-Apexio-1.0 (PDF)](docs/Hy-Embodied-Apexio-1.0.pdf).
+**Technical report:** [Hy-Embodied-Apexio-1.0 (arXiv:2612.13810)](https://arxiv.org/abs/2612.13810).
 
 ## News
 
@@ -131,7 +131,7 @@ apexio-peraction serve core --checkpoint-dir tencent/Hy-Embodied-Apexio-1.0-m-hy
   <img src="docs/images/report/3-robotwin.png" width="640" alt="Task success rates on the RoboTwin 2.0 Co-train benchmark: Hy-Embodied-Apexio-1.0 against VLA and WAM baselines (Table 6 of the technical report)">
 </div>
 
-*Table 6 of the [technical report](docs/Hy-Embodied-Apexio-1.0.pdf): 50 bimanual tasks, `clean-only` protocol. C2C: trained and tested in clean scenes; C2R: trained in clean scenes, tested in domain-randomized ones. Cognition-Sys2 (`gemini-nano-banana-2.1`) removes distractors from the views once at task start.*
+*Table 6 of the [technical report](https://arxiv.org/abs/2612.13810): 50 bimanual tasks, `clean-only` protocol. C2C: trained and tested in clean scenes; C2R: trained in clean scenes, tested in domain-randomized ones. Cognition-Sys2 (`gemini-nano-banana-2.1`) removes distractors from the views once at task start.*
 
 ---
 
@@ -151,7 +151,7 @@ Pretrained on 100-D whole-body slots; slice to your robot via `apexio-peraction 
 | **`s`** *(text-only ref.)* | `1024 × 28` (16) | DINOv3 ViT-L/16 | `UMT5-small-trim32k` (35M, trained) | **1.46B** | **17.5 ms** | **20.6 ms** | [`tencent/Hy-Embodied-Apexio-1.0-s-umt5`](https://huggingface.co/tencent/Hy-Embodied-Apexio-1.0-s-umt5) |
 | **`m`** *(text-only ref.)* | `1664 × 28` (26) | DINOv3 ViT-L/16 | `UMT5-small-trim32k` (35M, frozen) | **3.26B** | **28.1 ms** | **34.9 ms** | [`tencent/Hy-Embodied-Apexio-1.0-m-umt5`](https://huggingface.co/tencent/Hy-Embodied-Apexio-1.0-m-umt5) |
 
-*Table 1 / Table 4 of the [technical report](docs/Hy-Embodied-Apexio-1.0.pdf): pure model-forward medians on an NVIDIA RTX 5090 D v2 (`bf16`, batch 1, 3 views, compiled, 4 action denoising steps). The full loop adds the 1-step consequence prediction, which reuses the Stage 1 Perception KV cache and takes 2.3 / 4.4 / 7.4 ms on its own for `nano` / `s` / `m`.*
+*Table 1 / Table 4 of the [technical report](https://arxiv.org/abs/2612.13810): pure model-forward medians on an NVIDIA RTX 5090 D v2 (`bf16`, batch 1, 3 views, compiled, 4 action denoising steps). The full loop adds the 1-step consequence prediction, which reuses the Stage 1 Perception KV cache and takes 2.3 / 4.4 / 7.4 ms on its own for `nano` / `s` / `m`.*
 
 ### Post-Trained Task Checkpoints
 
@@ -182,18 +182,18 @@ settled. Without an agent, the guides are step-by-step instructions you can foll
 
 ## Citation
 
-<!-- TODO(release): the arXiv identifier once it is published. -->
-
 ```bibtex
-@techreport{hyembodiedapexio2026,
-  title       = {Hy-Embodied-Apexio-1.0: Always-On Perceptual Embodied X-agent for Interactive Operations},
-  author      = {Weijie Zhou and Yuyang Zhang and Zibo Zhang and Chengwei Zhu and Yufei Huang and Zeyu Huang and
-                 Yuchun Guo and Haitao Lin and Minghui Wang and Yubo Dong and Kaixuan Wang and Xingyu Zhou and
-                 Mingming Yu and Lingzhu Xiang and Lingchen and Yajuan Zhu and Yueyu Long and Yuchen Si and Zisheng Lu and
-                 He Zhang and Zhengyou Zhang},
-  institution = {Tencent Robotics X, Futian Laboratory, Tencent Hy Team},
-  year        = {2026},
-  url         = {https://github.com/Tencent-Hunyuan/Hy-Embodied-Apexio-1.0},
+@misc{hyembodiedapexio2026,
+  title         = {Hy-Embodied-Apexio-1.0: Always-On Perceptual Embodied X-agent for Interactive Operations},
+  author        = {Weijie Zhou and Yuyang Zhang and Zibo Zhang and Chengwei Zhu and Yufei Huang and Zeyu Huang and
+                   Yuchun Guo and Haitao Lin and Minghui Wang and Yubo Dong and Kaixuan Wang and Xingyu Zhou and
+                   Mingming Yu and Lingzhu Xiang and Ling Chen and Yajuan Zhu and Yueyu Long and Yuchen Si and Zisheng Lu and
+                   He Zhang and Zhengyou Zhang},
+  year          = {2026},
+  eprint        = {2612.13810},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.13810},
 }
 ```
 

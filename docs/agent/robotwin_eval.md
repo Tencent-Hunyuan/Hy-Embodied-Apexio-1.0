@@ -62,7 +62,7 @@ together with the two frozen encoders its `config.yaml` names (`cognition_sys1.m
 To be comparable with published numbers, keep the protocol: 50 tasks x 25 episodes per suite, joint actions,
 `denoise_steps` 10, `replan_steps` 15 (the whole chunk), seed 0, `compile` false, `bf16_weights` false (`deploy.yml`).
 
-The published numbers are the RoboTwin 2.0 tables of the [technical report](../Hy-Embodied-Apexio-1.0.pdf)
+The published numbers are the RoboTwin 2.0 tables of the [technical report](https://arxiv.org/abs/2612.13810)
 (Tables 5–7; Table 6 is also in the README's [Results](../../README.md#results)): mean success in % over the 50 tasks,
 `demo_clean` (C2C) / `demo_randomized` (C2R).
 

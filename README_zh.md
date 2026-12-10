@@ -8,9 +8,9 @@
 
 <p><b>Tencent Robotics X &nbsp;·&nbsp; Futian Laboratory &nbsp;·&nbsp; Tencent Hy Team</b></p>
 
-<!-- TODO(release): the arXiv and project page badges once they are published. -->
+<!-- TODO(release): the project page badge once it is published. -->
 <p>
-  <a href="docs/Hy-Embodied-Apexio-1.0.pdf"><img src="https://img.shields.io/badge/Technical_Report-PDF-B31B1B?logo=adobeacrobatreader&logoColor=white" alt="Technical Report"></a>
+  <a href="https://arxiv.org/abs/2612.13810"><img src="https://img.shields.io/badge/arXiv-2612.13810-B31B1B?logo=arxiv&amp;logoColor=white" alt="arXiv:2612.13810"></a>
   <a href="https://huggingface.co/collections/tencent/hy-embodied-apexio-10"><img src="https://img.shields.io/badge/Hugging_Face-Models-FFD21E?logo=huggingface&logoColor=black" alt="Hugging Face"></a>
 </p>
 
@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/70ee3b15-4ead-4a28-a470-de64c2bfbe03
 
 让具身智能体（智能机器人）在开放环境中围绕外部任务与内在需求连续自主运行，需要兼顾持续感知、认知能力、响应速度与计算成本。为此，腾讯 Robotics X、福田实验室与混元团队联合发布 Hy-Embodied-Apexio-1.0（简称 Apexio）。Apexio 是一个分层具身架构（Stratified Embodied AI Architecture）：Always-On 的感知行动层（Perception Action，简称 PerAction）持续感知外部环境与自身内部状态，并执行动作、预测后果；On-Demand（按需介入）的快、慢认知层（Cognition）负责复杂任务理解、推理与规划；Reflexive（反射式）的肢体执行层（Execution）则承担高频肢体控制与物理反馈。面对外部任务与内在需求，系统结合预测偏差与任务进度，动态调配不同层级的能力，形成持续运行的分层协作闭环。
 
-**技术报告：**[Hy-Embodied-Apexio-1.0（PDF）](docs/Hy-Embodied-Apexio-1.0.pdf)。
+**技术报告：**[Hy-Embodied-Apexio-1.0（arXiv:2612.13810）](https://arxiv.org/abs/2612.13810)。
 
 ## 新闻
 
@@ -125,7 +125,7 @@ apexio-peraction serve core --checkpoint-dir tencent/Hy-Embodied-Apexio-1.0-m-hy
   <img src="docs/images/report/3-robotwin.png" width="640" alt="RoboTwin 2.0 Co-train 基准上的任务成功率：Hy-Embodied-Apexio-1.0 与 VLA、WAM 基线对比（技术报告 Table 6）">
 </div>
 
-*[技术报告](docs/Hy-Embodied-Apexio-1.0.pdf) Table 6：50 项双臂任务，`clean-only` 协议。C2C：干净场景训练与测试；C2R：干净场景训练、域随机化场景测试。Cognition-Sys2（`gemini-nano-banana-2.1`）仅在任务开始时删除画面中的干扰物。*
+*[技术报告](https://arxiv.org/abs/2612.13810) Table 6：50 项双臂任务，`clean-only` 协议。C2C：干净场景训练与测试；C2R：干净场景训练、域随机化场景测试。Cognition-Sys2（`gemini-nano-banana-2.1`）仅在任务开始时删除画面中的干扰物。*
 
 ---
 
@@ -145,7 +145,7 @@ apexio-peraction serve core --checkpoint-dir tencent/Hy-Embodied-Apexio-1.0-m-hy
 | **`s`** *(纯文本对照)* | `1024 × 28` (16) | DINOv3 ViT-L/16 | `UMT5-small-trim32k`（35M，参与训练） | **1.46B** | **17.5 ms** | **20.6 ms** | [`tencent/Hy-Embodied-Apexio-1.0-s-umt5`](https://huggingface.co/tencent/Hy-Embodied-Apexio-1.0-s-umt5) |
 | **`m`** *(纯文本对照)* | `1664 × 28` (26) | DINOv3 ViT-L/16 | `UMT5-small-trim32k`（35M，冻结） | **3.26B** | **28.1 ms** | **34.9 ms** | [`tencent/Hy-Embodied-Apexio-1.0-m-umt5`](https://huggingface.co/tencent/Hy-Embodied-Apexio-1.0-m-umt5) |
 
-*表格延迟为[技术报告](docs/Hy-Embodied-Apexio-1.0.pdf) Table 1 / Table 4 在单张 NVIDIA RTX 5090 D v2 上的模型前向耗时中位数（`bf16`、batch 1、三路相机、开启 compile、4 步动作去噪）。完整闭环另加 1 步后果预测，它复用 Stage 1 感知专家 KV cache，`nano` / `s` / `m` 单独耗时 2.3 / 4.4 / 7.4 ms。*
+*表格延迟为[技术报告](https://arxiv.org/abs/2612.13810) Table 1 / Table 4 在单张 NVIDIA RTX 5090 D v2 上的模型前向耗时中位数（`bf16`、batch 1、三路相机、开启 compile、4 步动作去噪）。完整闭环另加 1 步后果预测，它复用 Stage 1 感知专家 KV cache，`nano` / `s` / `m` 单独耗时 2.3 / 4.4 / 7.4 ms。*
 
 ### 后训练任务权重
 
@@ -174,18 +174,18 @@ apexio-peraction serve core --checkpoint-dir tencent/Hy-Embodied-Apexio-1.0-m-hy
 
 ## 引用
 
-<!-- TODO(release): the arXiv identifier once it is published. -->
-
 ```bibtex
-@techreport{hyembodiedapexio2026,
-  title       = {Hy-Embodied-Apexio-1.0: Always-On Perceptual Embodied X-agent for Interactive Operations},
-  author      = {Weijie Zhou and Yuyang Zhang and Zibo Zhang and Chengwei Zhu and Yufei Huang and Zeyu Huang and
-                 Yuchun Guo and Haitao Lin and Minghui Wang and Yubo Dong and Kaixuan Wang and Xingyu Zhou and
-                 Mingming Yu and Lingzhu Xiang and Lingchen and Yajuan Zhu and Yueyu Long and Yuchen Si and Zisheng Lu and
-                 He Zhang and Zhengyou Zhang},
-  institution = {Tencent Robotics X, Futian Laboratory, Tencent Hy Team},
-  year        = {2026},
-  url         = {https://github.com/Tencent-Hunyuan/Hy-Embodied-Apexio-1.0},
+@misc{hyembodiedapexio2026,
+  title         = {Hy-Embodied-Apexio-1.0: Always-On Perceptual Embodied X-agent for Interactive Operations},
+  author        = {Weijie Zhou and Yuyang Zhang and Zibo Zhang and Chengwei Zhu and Yufei Huang and Zeyu Huang and
+                   Yuchun Guo and Haitao Lin and Minghui Wang and Yubo Dong and Kaixuan Wang and Xingyu Zhou and
+                   Mingming Yu and Lingzhu Xiang and Ling Chen and Yajuan Zhu and Yueyu Long and Yuchen Si and Zisheng Lu and
+                   He Zhang and Zhengyou Zhang},
+  year          = {2026},
+  eprint        = {2612.13810},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.13810},
 }
 ```
 
